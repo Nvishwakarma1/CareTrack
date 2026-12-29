@@ -31,8 +31,18 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Ensure Android SDK 35 is installed
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found under $SDK_ROOT"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "sdk.dir=$SDK_ROOT" > android/local.properties
 
       - name: Install dependencies
         run: npm ci
@@ -71,11 +81,26 @@ jobs:
             ${{ steps.apk.outputs.apk_file }}
             ${{ steps.apk.outputs.sha_file }}
 
-      - name: Attach APK to GitHub Release (on tag push)
+      - name: Create GitHub Release with downloadable APK (on tag push)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: CareTrack ${{ github.ref_name }}
+          make_latest: 'true'
           files: |
             ${{ steps.apk.outputs.apk_file }}
             ${{ steps.apk.outputs.sha_file }}
-          generate_release_notes: true
+          body: |
+            Installable Android APK for **CareTrack ${{ github.ref_name }}** — a lightweight, offline-first health tracker and brain-training app built for hospital caregivers.
+
+            ### Install
+            1. Download `${{ steps.apk.outputs.apk_file }}` below (debug-signed for direct sideloading).
+            2. Enable *Install unknown apps* for your browser or Files app on Android.
+            3. Tap the APK to install. *(Optional: verify integrity against `${{ steps.apk.outputs.sha_file }}`.)*
+
+            ### Highlights
+            - **Strict 2-Color Minimal Wireframe UI** (`#000000` AMOLED base + `#E5E7EB` tone, `1px` borders, zero gradients/shadows)
+            - **Home Dashboard**: `1650 kcal`, `55g protein`, `2500 ml water` defaults, SVG water ring, macro bars, food log, midnight reset & 7-day history
+            - **Food AI Estimator**: Photo + English/Hinglish text via your own Gemini API key (local-only), editable macros, offline Indian food fallback
+            - **3 Brain Games (Levels 1–10)**: Memory Match, Quick Math Blitz, Sequence Tap with Web Audio SFX, optional haptics & hospital **Sound: ON/OFF** toggle
+            - **Zero-Drain Live Alert Pill**: Native Kotlin plugin with OS `Chronometer` countdown, inline `+250 ml` action, `AlarmManager` slots, quiet hours & meal check-ins
