@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #000000;
+  --ink: #E5E7EB;
+  --ink-70: rgba(229, 231, 235, 0.72);
+  --ink-50: rgba(229, 231, 235, 0.52);
+  --ink-25: rgba(229, 231, 235, 0.25);
+  --ink-14: rgba(229, 231, 235, 0.14);
+  --ink-08: rgba(229, 231, 235, 0.08);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    background-color: var(--bg);
+    color: var(--ink);
+    min-height: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    color: var(--ink);
+    font-family: inherit;
+  }
+
+  input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(0.9);
+    opacity: 0.75;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+/* Minimal monochrome scrollbar */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(229, 231, 235, 0.25);
+}
+
+/* Subtle flat active feedback without heavy animations */
+.tap-press:active:not(:disabled) {
+  background-color: var(--ink-14);
+}
+.tap-invert:active:not(:disabled) {
+  background-color: #000000;
+  color: #E5E7EB;
+}
